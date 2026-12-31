@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ten observer lab</title>
+<meta name="claude:search" content="An interactive physics lab where ten observers, one at rest and nine moving, each measure one number and the page rebuilds a hidden 4 by 4 tensor from them. Pick vacuum, dust, radiation or a random tensor, then change observer speed and noise to see true, recovered and error grids. Shows a turnable velocity sphere on a pink ground. Also called Ricci tensor tomography or a curvature reconstruction demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1019);--ink:light-dark(#2a0f24,#fbeaf4);--hero:light-dark(#f4a9cb,#64214f);--ball:light-dark(#fff,#2b1023);--cell:light-dark(#f4eef2,#33202d);--soft:light-dark(#6a4a61,#d5b3c8);--hot:light-dark(#d0104c,#ff7ba0);--pos:light-dark(#ef5b8f,#c02f69);--neg:light-dark(#35a7c4,#17758f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding:clamp(24px,4vw,56px) max(16px,calc((100vw - 1160px)/2))}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}h2{font-size:26px;line-height:1.15;margin:0 0 6px}p{margin:0;max-width:66ch}a{color:inherit}
+button,label.pick span{font:inherit;font-weight:500;min-height:44px;padding:9px 16px;border-radius:22px;border:1.5px solid var(--ink);background:none;color:var(--ink);cursor:pointer;display:inline-block}
+:focus-visible,input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--hero)}.now{border-block:1.5px solid var(--ink);padding:9px 0;margin:4px 0 14px}.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:center}
+#ball{width:100%;aspect-ratio:1;max-height:500px;display:block;touch-action:pan-y;cursor:grab}#ball text{font:500 14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--ink)}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;font-weight:700}
+.pick input{position:absolute;opacity:0}.pick input:checked+span{background:var(--ink);color:var(--hero)}
+.row{display:flex;justify-content:space-between;gap:12px;font-weight:700}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}
+@media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}#ball{max-height:370px}}
+</style>
+<header class="band"><h1>Ten observers rebuild a hidden tensor</h1>
+<p>One observer sits still and nine fly past. Each reads a single number. Together, the ten numbers give back all of the spacetime curvature tensor called Ricci.</p>
+<div class="top"><svg id="ball" tabindex="0" role="img" aria-label="Nine observer directions inside a sphere whose surface is the speed of light. Drag or use the left and right arrow keys to turn it."></svg>
+<div><fieldset><legend>Hidden tensor</legend>
+<label class="pick"><input type="radio" name="t" id="t-vacuum" value="vacuum"><span>Vacuum</span></label>
+<label class="pick"><input type="radio" name="t" id="t-dust" value="dust"><span>Dust</span></label>
+<label class="pick"><input type="radio" name="t" id="t-light" value="light"><span>Radiation</span></label>
+<label class="pick"><input type="radio" name="t" id="t-random" value="random" checked><span>Random</span></label></fieldset>
+<label class="row" for="speed">Observer speed <output id="speedOut" for="speed"></output></label><input type="range" id="speed" min="1" max="99" value="30">
+<label class="row" for="noise">Measurement noise <output id="noiseOut" for="noise"></output></label><input type="range" id="noise" min="0" max="10" step="0.5" value="2">
+<p class="row now"><span>Error in the rebuilt tensor</span><output id="now"></output></p>
+<fieldset><legend>Noise type</legend>
+<label class="pick"><input type="radio" name="k" id="k-rel" value="rel" checked><span>% of reading</span></label>
+<label class="pick"><input type="radio" name="k" id="k-abs" value="abs"><span>Fixed amount</span></label></fieldset>
+<div class="acts"><button id="again">Measure again</button><button id="shuffle">New random tensor</button></div></div></div></header>
+<style>
+.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:22px}.sum b{font-size:clamp(44px,9vw,76px);line-height:1;color:var(--hot)}
+.grids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(12px,3vw,36px)}h3{font-size:17px;margin:0 0 6px}
+.g{display:grid;grid-template-columns:14px repeat(4,minmax(0,1fr));gap:2px;font-size:clamp(13px,1.5vw,16px);text-align:center;align-items:center}.g i{font-style:normal;color:var(--soft)}.g span{aspect-ratio:1;display:grid;place-items:center}
+@media(max-width:640px){.grids{grid-template-columns:repeat(2,minmax(0,1fr))}.grids>:last-child{grid-column:span 2}.grids>:last-child .g{max-width:320px}}
+</style>
+<section class="band" aria-live="off"><div class="sum"><b id="miss"></b><p id="missText"></p></div>
+<div class="grids"><div><h3>True</h3><div class="g" id="gTrue"></div></div><div><h3>Recovered</h3><div class="g" id="gRec"></div></div><div><h3>Error</h3><div class="g" id="gErr"></div></div></div></section>
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;padding-top:0}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.r{display:grid;grid-template-columns:52px minmax(0,1fr) 62px;gap:8px;align-items:center;height:29px}.r>:last-child{text-align:right}.bar{position:relative;height:17px;background:var(--cell)}.bar i{position:absolute;inset-block:0}
+#curve{width:100%;height:290px;display:block;margin-top:10px}#curve text{font:14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--soft)}
+#reads{margin-top:12px}.foot{background:var(--hero)}.foot p+p{margin-top:10px}
+</style>
+<section class="band two"><div><h2>What each observer reads</h2><p id="readText"></p><div id="reads"></div></div>
+<div><h2>Typical error at every speed</h2><p id="curveText"></p><svg id="curve" role="img" aria-label="Typical reconstruction error against observer speed"></svg></div></section>
+<footer class="band foot"><h2>What this does and doesn't show</h2>
+<p>With perfect readings the recovery is exact at any speed above zero. That is <a href="https://github.com/dicemanorama/physics/blob/main/Derivations/ObserverInverse.lean">the theorem in ObserverInverse.lean</a>. The noise is added here and isn't part of it. This page's own arithmetic isn't verified by Lean.</p>
+<p id="check"></p><p>Units are arbitrary. Vacuum has a cosmological constant (k = 1); dust and radiation have none and are at rest with the still observer.</p></footer>
+<script>
+{
+const $=i=>document.getElementById(i),ax='txyz',names=['rest','+x','−x','+y','−y','+z','−z','x+y','x+z','y+z'];
+const dirs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[.6,.8,0],[.6,0,.8],[0,.6,.8]];
+const pairs=[];for(let i=0;i<4;i++)for(let j=i;j<4;j++)pairs.push([i,j]);
+const wt=pairs.map(([i,j])=>i===j?1:2),diag=(...d)=>pairs.map(([i,j])=>i===j?d[i]:0);
+const gauss=()=>Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+const rows=v=>{const c=1/Math.sqrt(1-v*v),h=c*v;return[[1,0,0,0],...dirs.map(n=>[c,...n.map(x=>h*x)])].map(u=>pairs.map(([i,j],k)=>wt[k]*u[i]*u[j]))};
+const inverse=A=>{const n=A.length,M=A.map((r,i)=>[...r,...r.map((_,j)=>+(i===j))]);
+ for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;[M[c],M[p]]=[M[p],M[c]];
+  const d=M[c][c];M[c]=M[c].map(x=>x/d);for(let r=0;r<n;r++)if(r!==c){const f=M[r][c];if(f)M[r]=M[r].map((x,k)=>x-f*M[c][k])}}
+ return M.map(r=>r.slice(n))};
+const mul=(A,b)=>A.map(r=>r.reduce((s,x,i)=>s+x*b[i],0)),norm=b=>Math.sqrt(b.reduce((s,x,k)=>s+wt[k]*x*x,0));
+const lab=Array.from({length:100},(_,i)=>{if(!i)return;const A=rows(i/100);return{A,Ai:inverse(A)}});
+const fixed={vacuum:diag(-3,3,3,3),dust:diag(1,1,1,1),light:diag(3,1,1,1)};
+let rnd=[2.1,-.8,.5,1.2,-1.4,.9,-.3,1.7,.6,-2.2],draw=[.6,-1.1,.8,.3,-.7,1.2,-.4,-.9,.5,1],yaw=-.55,pitch=.38;
+const pick=n=>document.querySelector(`input[name=${n}]:checked`).value,f=x=>{const a=Math.abs(x),s=a>=999.5?a.toExponential(0).replace('+',''):a.toFixed(a>=99.95?0:a>=9.995?1:2);return(x<0&&+s?'−':'')+s};
+const pct=x=>x===0?'0%':x<1e-10?'~0%':(x*100).toLocaleString('en-US',{maximumFractionDigits:x<.1?1:0})+'%';
+const sig=(y,q,abs)=>y.map(r=>abs?q:Math.abs(r)*q);
+const typical=(i,b,q,abs)=>{const{A,Ai}=lab[i],s=sig(mul(A,b),q,abs);let t=0;Ai.forEach((r,k)=>r.forEach((x,j)=>t+=wt[k]*(x*s[j])**2));return Math.sqrt(t)/norm(b)};
+const grid=(id,b,top)=>{$(id).innerHTML='<i></i>'+[...ax].map(a=>`<i>${a}</i>`).join('')+[0,1,2,3].map(i=>`<i>${ax[i]}</i>`+[0,1,2,3].map(j=>{const x=b[pairs.findIndex(([p,q])=>p===Math.min(i,j)&&q===Math.max(i,j))];
+ return`<span style="background:color-mix(in srgb,var(--${x<0?'neg':'pos'}) ${Math.min(75,75*Math.abs(x)/top).toFixed(0)}%,var(--cell))">${f(x)}</span>`}).join('')).join('')};
+const turn=([x,y,z])=>{const a=x*Math.cos(yaw)-y*Math.sin(yaw),b=x*Math.sin(yaw)+y*Math.cos(yaw);return[a,-(z*Math.cos(pitch)-b*Math.sin(pitch)),-(b*Math.cos(pitch)+z*Math.sin(pitch))]};
+function ball(){const v=$('speed').value/100,R=150,P=p=>{const q=turn(p);return[200+R*q[0],200+R*q[1],q[2]]};let s=`<circle cx="200" cy="200" r="${R}" fill="var(--ball)" stroke="var(--ink)" stroke-width="2"/>`;
+ for(const c of[t=>[Math.cos(t),Math.sin(t),0],t=>[Math.cos(t),0,Math.sin(t)],t=>[0,Math.cos(t),Math.sin(t)]]){const p=[];for(let i=0;i<=60;i++)p.push(P(c(i*Math.PI/30)).slice(0,2).map(x=>x.toFixed(1)).join());s+=`<polyline points="${p.join(' ')}" fill="none" stroke="var(--ink)" opacity=".17"/>`}
+ dirs.map((d,i)=>({d,i,e:P(d)})).sort((a,b)=>a.e[2]-b.e[2]).forEach(({d,i,e})=>{const t=P(d.map(x=>x*v)),o=e[2]<0?.5:1,l=P(d.map(x=>x*1.17)),L=Math.hypot(t[0]-200,t[1]-200);
+  s+=`<g opacity="${o}"><line x1="200" y1="200" x2="${e[0]}" y2="${e[1]}" stroke="var(--ink)" stroke-dasharray="2 5" opacity=".6"/><line x1="200" y1="200" x2="${t[0]}" y2="${t[1]}" stroke="var(--hot)" stroke-width="4" stroke-linecap="round"/><circle cx="${t[0]}" cy="${t[1]}" r="${L<14?4:7}" fill="var(--hot)"/></g><text x="${l[0]}" y="${l[1]+5}" text-anchor="middle">${names[i+1]}</text>`});
+ $('ball').innerHTML=s+'<circle cx="200" cy="200" r="7" fill="var(--ink)"/><text x="200" y="395" text-anchor="middle">Surface = speed of light. Drag to turn.</text>'}
+function curve(b,q,abs){const el=$('curve'),W=el.clientWidth||340,H=290,l=74,r=12,t=14,bt=44,lo=-3,hi=3,X=i=>l+(W-l-r)*i/100,Y=e=>t+(H-t-bt)*(hi-Math.max(lo,Math.min(hi,Math.log10(e))))/(hi-lo);
+ let s='';[[.001,'0.1%'],[.01,'1%'],[.1,'10%'],[1,'100%'],[10,'1,000%'],[100,'10,000%']].forEach(([e,n])=>s+=`<line x1="${l}" x2="${W-r}" y1="${Y(e)}" y2="${Y(e)}" stroke="var(--cell)" stroke-width="2"/><text x="${l-6}" y="${Y(e)+5}" text-anchor="end">${n}</text>`);
+ [0,25,50,75,100].forEach(i=>s+=`<text x="${X(i)}" y="${H-24}" text-anchor="${i===100?'end':'middle'}">${i?i/100+'c':'0'}</text>`);s+=`<text x="${(l+W-r)/2}" y="${H-4}" text-anchor="middle">Observer speed</text>`;
+ if(q){const n=+$('speed').value,p=[];for(let i=1;i<100;i++)p.push(X(i).toFixed(1)+','+Y(typical(i,b,q,abs)).toFixed(1));s+=`<polyline points="${p.join(' ')}" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(n)}" cy="${Y(typical(n,b,q,abs))}" r="8" fill="var(--hot)"/>`}
+ el.innerHTML=s}
+function go(){const kind=pick('t'),abs=pick('k')==='abs',n=+$('speed').value,q=$('noise').value/100,b=kind==='random'?rnd:fixed[kind],{A,Ai}=lab[n],y=mul(A,b),s=sig(y,q,abs),m=y.map((r,i)=>r+s[i]*draw[i]),x=mul(Ai,m),e=x.map((v,k)=>v-b[k]),miss=norm(e)/norm(b),typ=typical(n,b,q,abs),top=Math.max(...b.map(Math.abs));
+ $('shuffle').hidden=kind!=='random';$('speedOut').textContent=(n/100).toFixed(2)+'c';$('noiseOut').textContent=abs?'±'+q.toFixed(3):'±'+(q*100)+'%';
+ $('miss').textContent=$('now').textContent=pct(miss);$('missText').textContent=q?`off this time. Typical error with these settings: ${pct(typ)}.`:'off. With no noise, only rounding error is left.';
+ grid('gTrue',b,top);grid('gRec',x,top);grid('gErr',e.map(v=>Math.abs(v)<1e-9?0:v),top);
+ const M=Math.max(...m.map(Math.abs)),mn=Math.min(0,...m),mx=Math.max(0,...m),sp=mx-mn||1;
+ $('reads').innerHTML=m.map((v,i)=>`<div class="r"><span>${names[i]}</span><div class="bar"><i style="left:${100*(Math.min(0,v)-mn)/sp}%;width:${100*Math.abs(v)/sp}%;background:var(--${v<0?'neg':'pos'})"></i></div><span>${f(v)}</span></div>`).join('');
+ $('readText').textContent=kind==='vacuum'?(q?'In this vacuum every true reading is −3, at any speed. The differences here are only noise.':'In this vacuum all ten read −3, at any speed. That agreement is the test for a vacuum.'):'Moving observers disagree with the one at rest. Those differences carry the information.';
+ $('curveText').textContent=!q?'No noise, so there is no error to plot.':abs?'Fixed noise flatters fast observers: their readings grow, but the noise doesn’t.':'Slow observers read almost the same number as the one at rest, so noise swamps the difference.';
+ curve(b,q,abs);ball()}
+let worst=0;for(const b of[rnd,...Object.values(fixed)])for(let i=1;i<100;i++)mul(lab[i].Ai,mul(lab[i].A,b)).forEach((x,k)=>worst=Math.max(worst,Math.abs(x-b[k])));
+$('check').textContent=`Self-check: 4 tensors at 99 speeds with no noise. The largest error in any entry was ${worst.toExponential(1)}. ${worst<1e-9?'Passed.':'Failed.'}`;
+addEventListener('input',go);$('again').onclick=()=>{draw=draw.map(gauss);go()};$('shuffle').onclick=()=>{rnd=rnd.map(()=>+(1.5*gauss()).toFixed(2));go()};
+let drag=null;const B=$('ball');B.onpointerdown=e=>{drag=[e.clientX,e.clientY];B.setPointerCapture(e.pointerId)};B.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];ball()};B.onpointerup=B.onpointercancel=()=>drag=null;
+B.onkeydown=e=>{const d={ArrowLeft:-.15,ArrowRight:.15}[e.key];if(d){yaw+=d;e.preventDefault();ball()}};
+B.setAttribute('viewBox','0 0 400 402');const ro=new ResizeObserver(()=>go());ro.observe($('reads').parentElement);go();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
