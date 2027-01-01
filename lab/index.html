@@ -19,7 +19,7 @@ button,label.pick span{font:inherit;font-weight:500;min-height:44px;padding:9px 
 </style></head><body>
 <style>
 header{background:var(--hero)}.now{border-block:1.5px solid var(--ink);padding:9px 0;margin:4px 0 14px;display:grid;gap:4px}.now p{max-width:none}.now output{font-size:22px;line-height:1.1}.xlink{display:inline-block;margin:14px 0 18px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--hero);font-weight:700;text-decoration:none;border-radius:4px}.xlink:hover{text-decoration:underline}.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:center}
-#ball{width:100%;aspect-ratio:1;max-height:500px;display:block;touch-action:pan-y;cursor:grab}#ball text{font:500 14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--ink)}
+#ball{width:100%;aspect-ratio:1;max-height:500px;display:block;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#ball text{font:500 14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--ink)}
 fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;font-weight:700}
 .pick input{position:absolute;opacity:0}.pick input:checked+span{background:var(--ink);color:var(--hero)}
 .row{display:flex;justify-content:space-between;gap:12px;font-weight:700}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink)}
@@ -31,7 +31,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
 <p>One observer sits still and nine fly past. Each reads a single number: how fast a small cloud of free-falling particles around them starts to shrink (positive) or spread (negative). Together, the ten numbers give back all of the spacetime curvature tensor called Ricci. Try to break it.</p>
 <a class="xlink" href="https://dicemanorama.github.io/physics/xray/">Skeptical? See what the physics repo’s bigger claims rest on</a>
 <div class="top"><div class="ballside"><svg id="ball" tabindex="0" role="img" aria-label="Observer directions inside a sphere whose surface is the speed of light. Drag a ring to move an observer, or drag elsewhere to turn the sphere. Left and right arrow keys also turn it."></svg>
-<p class="note">The surface is the speed of light. Drag a ring to aim an observer; drag anywhere else to turn the sphere.</p>
+<p class="note">The surface is the speed of light. Drag a ring to aim an observer, or drag anywhere else on the sphere to turn it. Swipe beside it to scroll.</p>
 <div class="acts"><button id="d-repo">Repo's nine</button><button id="d-even">Spread evenly</button><button id="d-bunch">Bunch together</button><button id="d-find">Find better</button></div>
 <p class="note" id="gain" aria-live="polite"></p></div>
 <div><fieldset><legend>Hidden tensor</legend>
@@ -177,10 +177,16 @@ $('copy').onclick=async()=>{const u=(location.hostname.endsWith('github.io')?loc
 const B=$('ball');B.setAttribute('viewBox','0 0 400 400');let drag=null;
 const at=e=>{const r=B.getBoundingClientRect(),k=Math.min(r.width,r.height)/400;return[((e.clientX-r.left-r.width/2)/k)/150,((e.clientY-r.top-r.height/2)/k)/150,k]};
 const hit=e=>{const[a,h,k]=at(e);let best=-1,d=26/(150*k);nine().forEach((n,i)=>{const q=turn(n);if(q[2]<-.05)return;const l=Math.hypot(q[0]-a,q[1]-h);if(l<d){d=l;best=i}});return best};
-B.addEventListener('touchstart',e=>{if(e.touches.length===1&&hit(e.touches[0])>=0)e.preventDefault()},{passive:false});
-B.onpointerdown=e=>{const i=hit(e);drag={i,x:e.clientX,y:e.clientY};if(i>=0){stop();if(st.dir!=='edit'){st.edit=nine().map(ang);st.dir='edit'}else st.edit=st.edit.map(a=>[...a])}try{B.setPointerCapture(e.pointerId)}catch{}};
-let queued=0;B.onpointermove=e=>{if(!drag){B.style.cursor=hit(e)>=0?'move':'grab';return}if(drag.i>=0){const[a,h]=at(e);st.edit[drag.i]=ang(back(a,h));if(!queued)queued=requestAnimationFrame(()=>{queued=0;go()})}else{yaw+=(e.clientX-drag.x)*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch-(e.clientY-drag.y)*.01));drag.x=e.clientX;drag.y=e.clientY;ball()}};
-B.onpointerup=B.onpointercancel=()=>{drag=null};
+// Touch: a finger that lands on the sphere or a ring belongs to the sphere, in every direction. Anywhere else scrolls the page.
+const grabs=e=>{const[a,h]=at(e);return Math.hypot(a,h)<=1.08||hit(e)>=0};
+B.addEventListener('touchstart',e=>{if(e.touches.length===1&&e.cancelable&&grabs(e.touches[0]))e.preventDefault()},{passive:false});
+B.addEventListener('touchmove',e=>{if(drag&&e.cancelable)e.preventDefault()},{passive:false});
+B.onpointerdown=e=>{if(drag||e.button||e.pointerType==='touch'&&!grabs(e))return;const i=hit(e);drag={i,id:e.pointerId,x:e.clientX,y:e.clientY};if(i>=0){stop();if(st.dir!=='edit'){st.edit=nine().map(ang);st.dir='edit'}else st.edit=st.edit.map(a=>[...a])}B.style.cursor=i>=0?'move':'grabbing';try{B.setPointerCapture(e.pointerId)}catch{}};
+let queued=0;const soon=f=>{if(!queued)queued=requestAnimationFrame(()=>{queued=0;f()})};
+B.onpointermove=e=>{if(!drag){B.style.cursor=hit(e)>=0?'move':'grab';return}if(e.pointerId!==drag.id)return;
+ if(drag.i>=0){const[a,h]=at(e);st.edit[drag.i]=ang(back(a,h));soon(go)}
+ else{const w=1/(150*at(e)[2]);yaw+=(e.clientX-drag.x)*w;pitch=Math.max(-1.5,Math.min(1.5,pitch-(e.clientY-drag.y)*w));drag.x=e.clientX;drag.y=e.clientY;soon(ball)}}; // w makes the surface follow the finger
+B.onpointerup=B.onpointercancel=e=>{if(drag&&e.pointerId===drag.id){drag=null;B.style.cursor='grab'}};
 B.onkeydown=e=>{const d={ArrowLeft:-.15,ArrowRight:.15}[e.key];if(d){yaw+=d;e.preventDefault();ball()}};
 addEventListener('hashchange',()=>{if(location.hash.slice(1)!==saved&&load(location.hash)){stop();go()}});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({h:code()}));
