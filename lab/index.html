@@ -18,7 +18,7 @@ button,label.pick span{font:inherit;font-weight:500;min-height:44px;padding:9px 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-header{background:var(--hero)}.now{border-block:1.5px solid var(--ink);padding:9px 0;margin:4px 0 14px}.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:center}
+header{background:var(--hero)}.now{border-block:1.5px solid var(--ink);padding:9px 0;margin:4px 0 14px;display:grid;gap:4px}.now p{max-width:none}.now output{font-size:22px;line-height:1.1}.xlink{display:inline-block;margin:14px 0 18px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--hero);font-weight:700;text-decoration:none;border-radius:4px}.xlink:hover{text-decoration:underline}.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:center}
 #ball{width:100%;aspect-ratio:1;max-height:500px;display:block;touch-action:pan-y;cursor:grab}#ball text{font:500 14px "Familjen Grotesk",system-ui,sans-serif;fill:var(--ink)}
 fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}legend{padding:0;margin-bottom:6px;font-weight:700}
 .pick input{position:absolute;opacity:0}.pick input:checked+span{background:var(--ink);color:var(--hero)}
@@ -28,7 +28,8 @@ fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:640px){.top{grid-template-columns:minmax(0,1fr)}#ball{max-height:370px}}
 </style>
 <header class="band"><h1>Ten observers rebuild a hidden tensor</h1>
-<p>One observer sits still and nine fly past. Each reads a single number. Together, the ten numbers give back all of the spacetime curvature tensor called Ricci. Try to break it.</p>
+<p>One observer sits still and nine fly past. Each reads a single number: how fast a small cloud of free-falling particles around them starts to shrink (positive) or spread (negative). Together, the ten numbers give back all of the spacetime curvature tensor called Ricci. Try to break it.</p>
+<a class="xlink" href="https://dicemanorama.github.io/physics/xray/">Skeptical? See what the physics repo’s bigger claims rest on</a>
 <div class="top"><div class="ballside"><svg id="ball" tabindex="0" role="img" aria-label="Observer directions inside a sphere whose surface is the speed of light. Drag a ring to move an observer, or drag elsewhere to turn the sphere. Left and right arrow keys also turn it."></svg>
 <p class="note">The surface is the speed of light. Drag a ring to aim an observer; drag anywhere else to turn the sphere.</p>
 <div class="acts"><button id="d-repo">Repo's nine</button><button id="d-even">Spread evenly</button><button id="d-bunch">Bunch together</button><button id="d-find">Find better</button></div>
@@ -40,7 +41,7 @@ fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
 <label class="pick"><input type="radio" name="t" id="t-random" value="random" checked><span>Random</span></label></fieldset>
 <label class="row" for="speed">Observer speed <output id="speedOut" for="speed"></output></label><input type="range" id="speed" min="1" max="99" value="30">
 <label class="row" for="noise">Measurement noise <output id="noiseOut" for="noise"></output></label><input type="range" id="noise" min="0" max="10" step="0.5" value="2">
-<p class="row now"><span>Error in the rebuilt tensor</span><output id="now"></output></p>
+<div class="now"><p class="row"><span>Error in the rebuilt tensor</span><output id="now"></output></p><p class="row"><span>Noise amplification</span><output id="amp"></output></p></div>
 <fieldset><legend>Noise type</legend>
 <label class="pick"><input type="radio" name="k" id="k-rel" value="rel" checked><span>% of reading</span></label>
 <label class="pick"><input type="radio" name="k" id="k-abs" value="abs"><span>Fixed amount</span></label></fieldset>
@@ -53,12 +54,12 @@ fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
 <label class="pick"><input type="radio" name="a" id="a-both" value="both"><span>1 at rest per 9 moving</span></label></fieldset>
 <div class="acts"><button id="again">Measure again</button><button id="shuffle">New random tensor</button><button id="copy">Copy link to this setup</button></div><p class="note" id="link" aria-live="polite"></p></div></div></header>
 <style>
-.sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:22px}.sum b{font-size:clamp(44px,9vw,76px);line-height:1;color:var(--hot)}
+.sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 48px;margin-bottom:28px}@media(max-width:640px){.sums{grid-template-columns:minmax(0,1fr)}}.sum b{display:block;margin-bottom:8px}.sum b{font-size:clamp(44px,9vw,76px);line-height:1;color:var(--hot)}
 .grids{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px clamp(12px,3vw,36px)}h3{font-size:17px;margin:0 0 6px}
 .g{display:grid;grid-template-columns:14px repeat(4,minmax(0,1fr));gap:2px;font-size:clamp(13px,1.5vw,16px);text-align:center;align-items:center}.g i{font-style:normal;color:var(--soft)}.g span{aspect-ratio:1;display:grid;place-items:center}
 @media(max-width:640px){.grids{grid-template-columns:repeat(2,minmax(0,1fr))}.grids>:last-child{grid-column:span 2}.grids>:last-child .g{max-width:320px}}
 </style>
-<section class="band" aria-live="off"><div class="sum"><b id="miss"></b><p id="missText"></p></div>
+<section class="band" aria-live="off"><div class="sums"><div class="sum"><b id="miss"></b><p id="missText"></p></div><div class="sum"><b id="amp2"></b><p id="ampText"></p></div></div>
 <div class="grids"><div><h3>True</h3><div class="g" id="gTrue"></div></div><div><h3>Recovered</h3><div class="g" id="gRec"></div></div><div><h3>Error</h3><div class="g" id="gErr"></div></div></div></section>
 <style>
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px;padding-top:0}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
@@ -68,10 +69,15 @@ fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <section class="band two"><div><h2>What each observer reads</h2><p id="readText"></p><div id="reads"></div></div>
 <div><h2>Typical error at every speed</h2><p id="curveText"></p><svg id="curve" role="img" aria-label="Typical reconstruction error against observer speed"></svg></div></section>
+<style>
+.xray{background:#10262b;color:#eef8f7;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:16px 44px;align-items:center}.xray>b{font-size:clamp(64px,13vw,128px);line-height:.95;color:#ff6f61}.xray>b small{display:block;font-size:20px;line-height:1.3;color:#eef8f7;margin-top:8px}.xray .xlink{background:#cfe6e4;color:#0a1a1e;margin:16px 0 0}@media(max-width:640px){.xray{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band xray"><b>180<small>of 189 definitions never mention the inference</small></b><div><h2>What do the repo’s bigger claims rest on?</h2>
+<p>This lab shows one theorem from <a href="https://github.com/emad-ii/physics">Emad Mostaque’s physics repo</a>. The repo also claims that one consistent inference entails a unique law of physics. The X-ray shows what that proof assumes, and lets you change the rule that picks four dimensions.</p>
+<a class="xlink" href="https://dicemanorama.github.io/physics/xray/">Open the assumption X-ray</a></div></section>
 <footer class="band foot"><h2>What this does and doesn't show</h2>
 <p>With perfect readings the recovery is exact at any speed above zero. That is <a href="https://github.com/dicemanorama/physics/blob/main/Derivations/ObserverInverse.lean">the theorem in ObserverInverse.lean</a>. The noise is added here and isn't part of it. This page's own arithmetic isn't verified by Lean.</p>
-<p>The theorem comes from <a href="https://github.com/emad-ii/physics">Emad Mostaque’s physics repo</a>. The <a href="https://dicemanorama.github.io/physics/xray/">assumption X-ray</a> shows what that repo’s bigger claims rest on.</p>
-<p id="check"></p><p>Units are arbitrary. Vacuum has a cosmological constant (k = 1); dust and radiation have none and are at rest with the still observer.</p></footer>
+<p id="check"></p><p>A reading is the Ricci tensor evaluated along the observer’s motion. By Raychaudhuri’s equation it equals minus the initial fractional acceleration of the cloud’s volume, for particles that start at rest relative to each other. Units are arbitrary. Vacuum has a cosmological constant (k = 1); dust and radiation have none and are at rest with the still observer.</p></footer>
 <script>
 {
 const $=i=>document.getElementById(i),ax='txyz',W=[1,2,2,2,1,2,2,1,2,1],G=[-1,0,0,0,1,0,0,1,0,1]; // W: entry counts in a symmetric 4x4; G: the metric
@@ -109,7 +115,9 @@ const plan=(c,v,abs,diff)=>{const A=design(c.dirs,v,c.rest),P=solver(A,weights(A
  if(diff){const t=P[0].map((_,i)=>(-P[0][i]+P[4][i]+P[7][i]+P[9][i])/4);return{A,P:P.map((r,k)=>r.map((x,i)=>x-t[i]*G[k]))}}return{A,P}};
 const sigma=(y,q,abs)=>y.map(x=>abs?q:Math.abs(x)*q);
 const typical=({A,P},b,q,abs,diff)=>{if(!P)return Infinity;const s=sigma(mul(A,b),q,abs);let t=diff?norm(blind(b).map((x,k)=>x-b[k]))**2:0;P.forEach((r,k)=>r.forEach((x,i)=>t+=W[k]*(x*s[i])**2));return Math.sqrt(t)/norm(b)};
-const gain=(dirs,v)=>{const P=solver(design(dirs,v,1),Array(10).fill(1));if(!P)return Infinity;let t=0;P.forEach((r,k)=>r.forEach(x=>t+=W[k]*x*x));return Math.sqrt(t)};
+// Noise amplification: typical size of the error in B when every reading has equal, independent noise of size 1.
+// Uses the whole crew, so adding observers counts. In differences-only mode it leaves out the blind spot.
+const gain=(base,v,c=crew(),diff=pick('r')==='diff')=>{const{P}=plan({rest:c.rest,dirs:[...base,...c.dirs.slice(9)]},v,true,diff);if(!P)return Infinity;let t=0;P.forEach((r,k)=>r.forEach(x=>t+=W[k]*x*x));return Math.sqrt(t)};
 
 const f=x=>{const a=Math.abs(x),s=a>=999.5?a.toExponential(0).replace('+',''):a.toFixed(a>=99.95?0:a>=9.995?1:2);return(x<0&&+s?'−':'')+s};
 const pct=x=>x===Infinity?'No fix':x===0?'0%':x<1e-8?'~0%':x>=1e4?'over 1,000,000%':(x*100).toLocaleString('en-US',{maximumFractionDigits:x<.1?1:0})+'%';
@@ -145,16 +153,18 @@ function go(){const kind=pick('t'),abs=pick('k')==='abs',diff=pick('r')==='diff'
  grid('gTrue',b,top);grid('gRec',x,top);grid('gErr',e&&e.map(a=>Math.abs(a)<1e-8?0:a),top);
  const base=diff?m[0]:0,sh=m.slice(0,10).map(a=>a-base),mn=Math.min(0,...sh),mx=Math.max(0,...sh),sp=mx-mn>1e-9?mx-mn:1;
  $('reads').innerHTML=sh.map((a,i)=>`<div class="r"><span>${i?label(i-1):'rest'}</span><div class="bar"><i style="left:${100*(Math.min(0,a)-mn)/sp}%;width:${100*Math.abs(a)/sp}%;background:var(--${a<0?'neg':'pos'})"></i></div><span>${f(a)}</span></div>`).join('')+(c.n>10?`<p>and ${c.n-10} more</p>`:'');
- $('readText').textContent=diff?(kind==='vacuum'?'Every difference is zero apart from noise. The −3 that everyone agreed on is gone.':'Each reading minus the one at rest. Whatever they all share is lost.'):kind==='vacuum'?(q?'In this vacuum every true reading is −3, at any speed. The differences here are only noise.':'In this vacuum they all read −3, at any speed. That agreement is the test for a vacuum.'):'Moving observers disagree with the one at rest. Those differences carry the information.';
+ $('readText').textContent=diff?(kind==='vacuum'?'Every difference is zero apart from noise. The −3 that everyone agreed on is gone.':'Each reading minus the one at rest. Whatever they all share is lost.'):kind==='vacuum'?(q?'In this vacuum every true reading is −3, at any speed. The differences here are only noise.':'In this vacuum they all read −3, at any speed: every cloud starts to spread, pushed by the cosmological constant. That agreement is the test for a vacuum.'):'Positive means the cloud starts to shrink, negative means it starts to spread. Moving observers disagree with the one at rest, and those differences carry the information.';
  $('curveText').textContent=diff?'The curve can’t drop below the part that differences never see.':!q?'No noise, so there is no error to plot.':c.n>10&&c.rest===1?'With one reading at rest, extra moving observers soon stop helping. Try adding some at rest too.':abs?'Fixed noise flatters fast observers: their readings grow, but the noise doesn’t.':'Slow observers read almost the same number as the one at rest, so noise swamps the difference.';
- if(!finding){const g=gain(nine(),v),g0=gain(repo,v);$('gain').textContent=`Noise gain of ${st.dir==='repo'?'the repo’s nine':'this nine'} at ${v.toFixed(2)}c: ${times(g)}.`+(st.dir==='repo'?' Lower is better.':` The repo’s nine: ${times(g0)}.`)}
+ {const g=gain(nine(),v,c,diff),g0=gain(repo,v,c,diff),h=.01*g;$('amp').textContent=$('amp2').textContent=times(g);
+  $('ampText').textContent=g===Infinity?'noise amplification. These directions can’t pin the tensor down at all.':`noise amplification. Put a random error of about 0.01 in every reading and the rebuilt tensor is typically off by ${h.toLocaleString('en-US',{maximumSignificantDigits:2})}.${diff?' This leaves out the part that differences can’t see.':''}`;
+  if(!finding)$('gain').textContent=st.dir==='repo'?`The repo’s nine amplify noise ${times(g)} at ${v.toFixed(2)}c. Lower is better.`:`This nine: ${times(g)}. The repo’s nine: ${times(g0)}. Lower is better.`}
  curve(c,b,q,abs,diff);ball();save()}
 
 // Hill climb from the best of a few starts. Scores every tensor alike, using a fixed amount of noise.
-function find(){const v=$('speed').value/100,id=++finding,u=Math.random,rand=()=>Array.from({length:9},()=>ang([u()-.5,u()-.5,u()-.5].map((x,_,a)=>x/Math.hypot(...a)))),sc=a=>gain(a.map(vec),v);
+function find(){const v=$('speed').value/100,id=++finding,u=Math.random,rand=()=>Array.from({length:9},()=>ang([u()-.5,u()-.5,u()-.5].map((x,_,a)=>x/Math.hypot(...a)))),c=crew(),diff=pick('r')==='diff',sc=a=>gain(a.map(vec),v,c,diff);
  let best=[nine().map(ang),fib(9).map(ang),...Array.from({length:30},rand)].map(a=>[sc(a),a]).sort((a,b)=>a[0]-b[0])[0],i=0;const N=6000;
  const tick=()=>{if(id!==finding)return;for(let k=0;k<250;k++,i++){const w=2+40*(1-i/N)*u(),a=best[1].map(d=>[...d]),j=u()*9|0,n=vec(a[j]).map(x=>x+(u()-.5)*w*D*2),L=Math.hypot(...n);a[j]=ang(n.map(x=>x/L));const g=sc(a);if(g<best[0])best=[g,a]}
-  st.edit=best[1];st.dir='edit';$('gain').textContent=`Searching at ${v.toFixed(2)}c: ${times(best[0])} after ${i.toLocaleString('en-US')} tries.`;ball();if(i<N)requestAnimationFrame(tick);else{finding=0;go()}};tick()}
+  st.edit=best[1];st.dir='edit';if(i<N){$('gain').textContent=`Searching for the lowest noise amplification: ${i.toLocaleString('en-US')} of ${N.toLocaleString('en-US')} tries.`;go();requestAnimationFrame(tick)}else{finding=0;go()}};tick()}
 const stop=()=>{finding=0};
 let worst=0;for(const dirs of[repo,fib(9)])for(const b of[tensor(),...Object.values(fixed)])for(let i=1;i<100;i++){const A=design(dirs,i/100,1),P=solver(A,Array(10).fill(1));mul(P,mul(A,b)).forEach((x,k)=>worst=Math.max(worst,Math.abs(x-b[k])))}
 $('check').textContent=`Self-check: 4 tensors, 99 speeds and 2 sets of directions with no noise. The largest error in any entry was ${worst.toExponential(1)}. ${worst<1e-7?'Passed.':'Failed.'}`;
